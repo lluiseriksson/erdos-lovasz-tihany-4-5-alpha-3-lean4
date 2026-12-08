@@ -1,0 +1,342 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage[hyphens]{url}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+
+\urlstyle{tt}
+\makeatletter
+\g@addto@macro{\UrlBreaks}{\do\_\do\.}
+\makeatother
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\code}[1]{\nolinkurl{#1}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\chiG}{\chi}
+\newcommand{\omegaG}{\omega}
+\newcommand{\alphaG}{\alpha}
+\newcommand{\compl}[1]{\overline{#1}}
+
+\title{\textbf{Computer-Free Proof and Lean 4 Formalization of the Erd\H{o}s--Lov\'asz--Tihany Conjecture for $(4,5)$ with $\alpha(G) \le 3$, All $(s,t)$ with $\alpha(G) \le 2$, and $(K_5, I_4)$-Free Chromatic Rigidity}}
+
+\author{Lluis Eriksson\thanks{Independent Researcher, \"Ostersund, Sweden. Email: \href{mailto:editor@airr.science}{editor@airr.science}. Formal Lean~4.31.0 verification archive: \url{https://github.com/lluiseriksson/erdos-lovasz-tihany-4-5-alpha-3-lean4}.}}
+
+\date{December 8, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+The Erd\H{o}s--Lov\'asz--Tihany Conjecture (1968; Erd\H{o}s Problem~\#628) asserts that every finite simple graph $G$ with $\omegaG(G) < \chiG(G) = s + t - 1$ ($s, t \ge 2$) admits disjoint vertex subsets $S, T \subseteq V(G)$ (equivalently, a vertex partition) with $\chiG(G[S]) \ge s$ and $\chiG(G[T]) \ge t$. While Balogh, Kostochka, Prince, and Stiebitz (2009) resolved all pairs $(s,t)$ for $\alphaG(G) \le 2$, the case $\alphaG(G) = 3$ has remained open for general pairs beyond the classical small parameters $(2,t), (3,3), (3,4), (3,5)$ and our recent resolution of $(4,4)$.
+
+In this paper we present a unified, completely computer-free ``Book'' proof and end-to-end Lean~4.31.0 + Mathlib formalization establishing four main results:
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+  \item \textbf{All $(s,t)$ for $\alphaG(G) \le 2$ (First Lean~4 formalization):} A concise, matching-free elementary proof of Balogh--Kostochka--Prince--Stiebitz (2009) for all $s, t \ge 2$ and all finite graphs with $\alphaG(G) \le 2$, bypassing matching theory altogether via Gallai's theorem and a non-neighborhood clique dichotomy at $|V| = 2k - 1$.
+  \item \textbf{Chromatic Rigidity Hierarchy for $(K_5, I_4)$-Free Graphs:} Exact computer-free bounds $\chiG(G) \le 5$ for $|V| \le 9$ (sharp via $C_5 + C_5$), unique classification $G \cong C_5 + C_5$ for $|V| = 10$ with $\chiG \ge 6$, $\chiG(G) \le 6$ for $|V| \le 12$ (sharp via the Ramsey complement $R_{13} := \overline{C_{13}(1,5)}$), a \emph{13-Vertex Rigidity Theorem} proving that every $(K_5, I_4)$-free graph on $13$ vertices with $\chiG \ge 7$ has $\alphaG \le 2$ and is $8$-regular, a double-counting obstruction ($20 \le 12$) proving every $10$-vertex induced subgraph of a $(K_5, I_3)$-free $13$-vertex graph is $5$-colorable, and the resulting ceilings $\chiG(G) \le 7$ for $|V| \le 16$ and $\chiG(G) \le 8$ for $|V| \le 19$.
+  \item \textbf{Unconditional Erd\H{o}s--Lov\'asz--Tihany $(4,5)$ for $\alphaG(G) \le 3$:} Every finite simple graph with $\alphaG(G) \le 3$, $\omegaG(G) \le 7$, and $\chiG(G) \ge 8$ is $(4,5)$-splittable (along with self-contained proofs of $(3,3)$ and $(3,4)$ for $\alphaG(G) \le 3$ and the universal $(4,t)$ large-order theorem for all $t \ge 4$ with $\chiG(G) \ge t + 3$ and $|V(G)| \ge 3t + 2$).
+  \item \textbf{Exact Reductions of $(4,6)$ and $(5,5)$ for $\alphaG(G) \le 3$:} We resolve $(4,6)$ unconditionally for all $|V(G)| \le 17$ (via a $14$-vertex cone rigidity theorem $K_1 + B_{13}$ combined with our $\alphaG \le 2$ theorem) and all $|V(G)| \ge 20$, reducing $(4,6)$ to strictly two residual $(K_6, I_4)$-free orders $|V| \in \{18, 19\}$, and reducing $(5,5)$ to either $|V| = 17$ with a $K_5$ or $(K_5, I_4)$-free orders $|V| \ge 20$.
+\end{enumerate}
+Every theorem stated in Sections~1--6 is kernel-verified in Lean~4.31.0 across $6$ new modules ($3{,}499$ new lines atop our verified $14{,}850$-line foundation; $21$ files, $18{,}349$ lines total) with zero \code{sorry}, zero \code{native_decide}, and axioms strictly restricted to \code{[propext, Classical.choice, Quot.sound]}.
+\end{abstract}
+
+\section{Introduction}
+
+At the 1966 Tihany Colloquium, Paul Erd\H{o}s and L\'aszl\'o Lov\'asz posed the following fundamental conjecture on splitting the chromatic number of non-complete graphs~\cite{ErdosLovasz1968} (cataloged as Erd\H{o}s Problem~\#628):
+
+\begin{definition}[$(s,t)$-Splittability]
+A finite simple graph $G = (V, E)$ is \emph{$(s,t)$-splittable} for integers $s, t \ge 1$ if there exist disjoint vertex subsets $S, T \subseteq V$ such that $\chiG(G[S]) \ge s$ and $\chiG(G[T]) \ge t$. (Equivalently, since adding vertices cannot decrease chromatic number, $V$ admits a partition $V = S' \sqcup T'$ with $\chiG(G[S']) \ge s$ and $\chiG(G[T']) \ge t$.)
+\end{definition}
+
+\noindent\textbf{Erd\H{o}s--Lov\'asz--Tihany Conjecture.} \emph{For all integers $s, t \ge 2$, every finite simple graph $G$ satisfying $\omegaG(G) < \chiG(G) = s + t - 1$ is $(s,t)$-splittable.}
+
+\medskip
+For general graphs, the conjecture is known only for $(2,t)$ ($t \ge 2$)~\cite{ErdosLovasz1968}, $(3,3)$~\cite{BrownJung1969}, $(3,4)$~\cite{Mozhan1987,Stiebitz1987}, and $(3,5)$~\cite{Stiebitz1987}. For structured classes, complete resolutions are known for graphs with $\alphaG(G) \le 2$ and quasi-line graphs~\cite{BKPS2009}, graphs with forbidden holes~\cite{Song2019}, and certain claw-free families~\cite{ChudnovskyFradkinPlumettaz2013}. In our companion work~\cite{Eriksson2026Tihany44}, we established a sharp computer-free chromatic ceiling $\chiG(G) \le 6$ for all $(K_4, I_4)$-free graphs (attained by the Paley graph $QR(17)$) and resolved the pair $(4,4)$ for all finite simple graphs with $\alphaG(G) \le 3$, with a complete Lean~4.31.0 formalization of Gallai's critical-graph theorem~\cite{Gallai1963,Stehlik2003} and the Wagner-graph analysis at $n = 17$.
+
+The present paper pushes this framework dramatically further in four directions, using purely conceptual arguments that avoid all case-explosion or SAT/computational search.
+
+\subsection{Summary of Main Theorems}
+
+\begin{theorem}[All $(s,t)$ for $\alphaG(G) \le 2$]
+\label{thm:alpha2}
+For all integers $s, t \ge 2$, every finite simple graph $G$ with $\alphaG(G) \le 2$, $\omegaG(G) < s + t - 1$, and $\chiG(G) \ge s + t - 1$ is $(s,t)$-splittable (\code{TihanyAlphaTwo.tihany_all_of_alpha_le_2}).
+\end{theorem}
+
+Unlike the original proof in~\cite{BKPS2009}, our proof in Section~\ref{sec:alpha2} requires no maximum-matching or Gallai--Edmonds decomposition beyond Gallai's join theorem for $|V| \le 2k - 2$: at the exact boundary $|V| = 2k - 1$, the non-neighborhood $M(v)$ of any vertex $v$ is a clique (since $\alphaG \le 2$), yielding an immediate dichotomy between $|M(v)| \ge s$ and $|M(v)| \le s - 1$.
+
+\begin{theorem}[Chromatic Rigidity Hierarchy for $(K_5, I_4)$-Free Graphs; \code{TihanyK5Free}]
+\label{thm:k5rigidity}
+Let $G$ be a finite simple graph with $\omegaG(G) \le 4$ ($K_5$-free) and $\alphaG(G) \le 3$ ($I_4$-free).
+\begin{enumerate}[label=(\alph*),leftmargin=2em,itemsep=2pt]
+  \item \textbf{Order $\le 9$ (Sharp):} If $|V(G)| \le 9$, then $\chiG(G) \le 5$. Sharpness is attained at $|V| = 10$ by $C_5 + C_5$ ($\chiG = 6, \omegaG = 4, \alphaG = 2$).
+  \item \textbf{Classification at $n = 10$:} If $|V(G)| \le 10$ and $\chiG(G) \ge 6$, then $|V(G)| = 10$ and $G \cong C_5 + C_5$.
+  \item \textbf{Order $\le 12$ (Sharp):} If $|V(G)| \le 12$, then $\chiG(G) \le 6$. Sharpness is attained at $|V| = 13$ by the circulant complement $R_{13} := \overline{C_{13}(1,5)} = C_{13}(2,3,4,6)$ ($\chiG = 7, \omegaG = 4, \alphaG = 2$)~\cite{GreenwoodGleason1955,Kery1964}.
+  \item \textbf{13-Vertex Rigidity:} If $|V(G)| = 13$ and $\chiG(G) \ge 7$, then $\alphaG(G) \le 2$ and $G$ is $8$-regular.
+  \item \textbf{10-Vertex Subgraph Obstruction:} Every $10$-vertex induced subgraph of a $(K_5, I_3)$-free $13$-vertex graph is $5$-colorable.
+  \item \textbf{Order $\le 16$ and $\le 19$ Ceilings:} If $|V(G)| \le 16$, then $\chiG(G) \le 7$. If $|V(G)| \le 19$, then $\chiG(G) \le 8$.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Unconditional Erd\H{o}s--Lov\'asz--Tihany $(4,5)$ for $\alphaG(G) \le 3$]
+\label{thm:45}
+Every finite simple graph $G$ with $\alphaG(G) \le 3$, $\omegaG(G) \le 7$, and $\chiG(G) \ge 8$ is $(4,5)$-splittable (\code{TihanyFourFive.tihany_4_5_of_alpha_le_3}). Moreover, for every integer $t \ge 4$, every finite simple graph with $\alphaG(G) \le 3$, $\chiG(G) \ge t + 3$, and $|V(G)| \ge 3t + 2$ is $(4,t)$-splittable (\code{tihany_4_t_large_of_alpha_le_3}).
+\end{theorem}
+
+\begin{theorem}[Exact Reductions of $(4,6)$ and $(5,5)$ for $\alphaG(G) \le 3$; \code{TihanyFourFive}]
+\label{thm:46_55}
+Let $G$ be a finite simple graph with $\alphaG(G) \le 3$, $\omegaG(G) \le 8$, and $\chiG(G) \ge 9$.
+\begin{enumerate}[label=(\alph*),leftmargin=2em,itemsep=2pt]
+  \item Either $G$ is $(4,6)$-splittable, or $G$ contains a $9$-vertex-critical $(K_6, I_4)$-free induced subgraph $H$ with $|V(H)| \in \{18, 19\}$ (\code{tihany_4_6_of_alpha_le_3_except_18_19}). In particular, $(4,6)$ holds unconditionally for all $|V(G)| \le 17$ (while all $|V(G)| \ge 20$ follow directly from Theorem~\ref{thm:45} applied to $G$ with $t = 6$).
+  \item Either $G$ is $(5,5)$-splittable, or $G$ contains a $9$-vertex-critical induced subgraph $H$ that either has order $17$ with a $K_5$ or is $(K_5, I_4)$-free of order $|V(H)| \ge 20$ (\code{tihany_5_5_of_alpha_le_3_reduction}).
+\end{enumerate}
+\end{theorem}
+
+\section{Preliminaries and Reused Verified Foundation}
+
+Throughout, $G = (V, E)$ is a finite simple graph, $N_G(v) = \{u \in V : uv \in E\}$ denotes the open neighborhood of $v$, $M_G(v) = \{u \in V \setminus \{v\} : uv \notin E\}$ denotes its non-neighborhood, and $G_1 + G_2$ denotes the complete join obtained by adding all edges between $V(G_1)$ and $V(G_2)$. A graph $G$ is \emph{$k$-vertex-critical} if $\chiG(G) = k$ and $\chiG(G - v) \le k - 1$ for every $v \in V(G)$; every $k$-vertex-critical graph satisfies $\delta(G) \ge k - 1$.
+
+We build directly on the following previously formalized theorems from~\cite{Eriksson2026Tihany44} (re-verified in the same Lean~4.31.0 build):
+\begin{itemize}[leftmargin=1.8em,itemsep=2pt]
+  \item \textbf{Gallai's Theorem (1963)~\cite{Gallai1963,Stehlik2003} (\code{GallaiCritical.gallai_join_of_critical_le}):} Every $k$-vertex-critical graph $G$ ($k \ge 2$) on $|V(G)| \le 2k - 2$ vertices is a nontrivial complete join $G = A + B$, where $A$ is $a$-vertex-critical, $B$ is $b$-vertex-critical, $a, b \ge 1$, and $a + b = k$ (\code{TihanySmall.isVertexCritical_join_parts}).
+  \item \textbf{Join Lifting (\code{TihanyJoinSplit.isSplittable_join}, \code{TihanyAlphaTwo.isSplittable_join_add_left}, \code{isSplittable_join_add_right}):} If $G = A + B$ (by symmetry, also $B + A$) where $A$ is $(s_1, t_1)$-splittable ($s_1, t_1 \ge 1$) and $\chiG(B) \ge s_2 + t_2$ ($s_2, t_2 \ge 0$, $s_2 + t_2 \ge 1$), then $G$ is $(s_1 + s_2, t_1 + t_2)$-splittable. (When $s_2, t_2 \ge 1$, $B$ splits into $B_1 \sqcup B_2$ with $\chiG(B_1) \ge s_2$, $\chiG(B_2) \ge t_2$ by minimal critical extraction; when $s_2 = 0$ or $t_2 = 0$, all of $B$ joins one side.)
+  \item \textbf{Small Ramsey and Coloring Ceilings:} $R(3,3) = 6$, $R(3,4) = R(4,3) = 9$, $R(4,4) = 18$; every triangle-free graph on $\le 4$ vertices is $2$-colorable, on $5$ vertices is $2$-colorable or isomorphic to $C_5$ (\code{TihanyTen.triangle_free_5_two_col_or_c5}), and on $\le 8$ vertices is $3$-colorable (\code{TihanyTen.triangle_free_le_8_three_colorable}); every $K_4$-free graph on $\le 9$ vertices is $4$-colorable and on $\le 12$ vertices is $5$-colorable (\code{TihanyNineAndFifteen}); every $(K_4, I_4)$-free graph is $6$-colorable (\code{TihanySixteen.k4_free_alpha_le_3_six_colorable}).
+  \item \textbf{Base Splittings:} $(2,2)$ for $\omegaG < 3 \le \chiG$ (\code{tihany_2_2}), $(2,3)$ for $\omegaG < 4 \le \chiG$ (\code{tihany_2_3}), $(3,t)$ for all $t \ge 3$ with $\alphaG \le 3$ and $|V| \ge 3t + 1$ (\code{tihany_3_t_of_alpha_le_3}), and $(4,4)$ for $\alphaG \le 3$ with $\omegaG < 7 \le \chiG$ (\code{TihanySixteen.tihany_4_4_of_alpha_le_3}).
+\end{itemize}
+
+\section{Concise Matching-Free Proof of All \texorpdfstring{$(s,t)$}{(s,t)} for \texorpdfstring{$\alpha(G) \le 2$}{alpha(G) <= 2}}
+\label{sec:alpha2}
+
+\begin{proof}[Proof of Theorem~\ref{thm:alpha2}]
+We proceed by strong induction on $k = s + t - 1 \ge 3$. Passing to a $k$-vertex-critical induced subgraph $H \subseteq G$, we still have $\alphaG(H) \le 2$, $\omegaG(H) < k$, and $\chiG(H) = k$. We distinguish three regimes for $n = |V(H)|$:
+
+\emph{Case 1: $n \le 2k - 2$.} By Gallai's theorem, $H = A + B$ is a nontrivial join with $a$-critical $A$ and $b$-critical $B$ ($a, b \ge 1$, $a + b = k$). Since $\omegaG(A) + \omegaG(B) = \omegaG(H) < k = a + b$, without loss of generality $\omegaG(A) < a$. Because every $1$-chromatic graph has a $K_1$ and every $2$-chromatic graph has a $K_2$, we must have $k \ge 4$ and $3 \le a < k$. Set $s_1 = \min(a - 1, s)$ and $t_1 = a + 1 - s_1$. One checks immediately that $s_1 \ge 2$ (as $a \ge 3$ and $s \ge 2$), $t_1 \ge 2$ (as $s_1 \le a - 1$), $s_1 \le s$, $t_1 \le t$ (if $a - 1 \le s$ then $t_1 = 2 \le t$; if $s < a - 1$ then $t_1 = a + 1 - s \le k - s = t - 1 < t$), and $s_1 + t_1 - 1 = a < k$. By the induction hypothesis on $A$, $A$ is $(s_1, t_1)$-splittable. Putting $s_2 = s - s_1 \ge 0$ and $t_2 = t - t_1 \ge 0$, we have $s_2 + t_2 = b \ge 1$, so join lifting with $B$ yields an $(s,t)$-splitting of $H$.
+
+\emph{Case 2: $n \ge 2k = 2s + 2t - 2$.} Choose any subset $S \subseteq V(H)$ of size $|S| = 2s - 1$, and set $T = V(H) \setminus S$. Then $|T| \ge 2t - 1$. Since $\alphaG(H) \le 2$, we have $\chiG(H[S]) \ge \lceil (2s-1)/2 \rceil = s$ and $\chiG(H[T]) \ge \lceil (2t-1)/2 \rceil = t$.
+
+\emph{Case 3: $n = 2k - 1 = 2s + 2t - 3$.} Pick any vertex $v \in V(H)$ and let $M = M_H(v)$ be its non-neighborhood. Because $\alphaG(H) \le 2$, no two vertices of $M$ can be non-adjacent (else together with $v$ they would form an $I_3$); hence $M$ is a \emph{clique} in $H$.
+\begin{itemize}[leftmargin=1.8em,itemsep=2pt]
+  \item If $|M| \ge s$, choose a subset $S \subseteq M$ of size $s$. Then $H[S] \cong K_s$ has $\chiG(H[S]) = s$, while $T = V(H) \setminus S$ has $|T| = s + 2t - 3 \ge 2t - 1$ (since $s \ge 2$), so $\chiG(H[T]) \ge \lceil |T|/2 \rceil \ge t$.
+  \item If $|M| \le s - 1$, then since $v \notin M$ and $|V(H) \setminus \{v\}| = 2s + 2t - 4 \ge 2s - 1$ (as $t \ge 2$), we may extend $M$ inside $V(H) \setminus \{v\}$ to a subset $S$ of size $|S| = 2s - 1$. Then $\chiG(H[S]) \ge \lceil (2s-1)/2 \rceil = s$. Meanwhile $T = V(H) \setminus S$ contains $v$, satisfies $|T \setminus \{v\}| = 2t - 3$, and $v$ is adjacent to every vertex of $T \setminus \{v\}$ (as $M \subseteq S$). Therefore $\chiG(H[T]) = 1 + \chiG(H[T \setminus \{v\}]) \ge 1 + \lceil (2t-3)/2 \rceil = 1 + (t - 1) = t$.
+\end{itemize}
+In all three cases $H$ (and hence $G$) is $(s,t)$-splittable.
+\end{proof}
+
+\section{Self-Contained \texorpdfstring{$(3,3)$}{(3,3)} and \texorpdfstring{$(3,4)$}{(3,4)} for \texorpdfstring{$\alpha(G) \le 3$}{alpha(G) <= 3}}
+\label{sec:33_34}
+
+To resolve all joins arising in $(4,5)$ and $(4,6)$ cleanly without external dependencies, we give self-contained computer-free proofs of $(3,3)$ and $(3,4)$ for $\alphaG(G) \le 3$.
+
+\begin{proposition}[$(3,3)$ for $\alphaG(G) \le 3$]
+\label{prop:33}
+Every finite simple graph $G$ with $\alphaG(G) \le 3$, $\omegaG(G) \le 4$, and $\chiG(G) \ge 5$ is $(3,3)$-splittable (\code{TihanyThreeSmall.tihany_3_3_of_alpha_le_3}).
+\end{proposition}
+
+\begin{proof}
+Pass to a $5$-vertex-critical induced subgraph $H \subseteq G$, and let $n = |V(H)|$.
+If $n \le 8 = 2 \cdot 5 - 2$, Gallai's theorem writes $H = A + B$ with $a + b = 5$ ($a \le b$): for $(1,4)$, $A$ contains $K_1$ so $B$ is $K_4$-free and $(2,3)$-splittable (\code{tihany_2_3}), lifting with $A$ to $(3,3)$; for $(2,3)$, $A$ contains $K_2$ so $B$ is $K_3$-free and $(2,2)$-splittable (\code{tihany_2_2}), lifting with $(1,1)$ from $A$ to $(3,3)$.
+If $n \ge 10 = 3 \cdot 3 + 1$, \code{tihany_3_t_of_alpha_le_3} applies directly.
+
+It remains to settle $n = 9$. Since $\chiG(H) = 5$ and every $K_4$-free graph on $9$ vertices is $4$-colorable, $H$ contains a $4$-clique $Q$. Set $R = V(H) \setminus Q$ ($|R| = 5$). If $\chiG(H[R]) \ge 3$, then $(Q, R)$ is already a $(3,3)$-splitting. Otherwise $H[R]$ is $2$-colorable; since $\alphaG(H) \le 3$ and $|R| = 5$, its color classes partition $R = I_3 \sqcup I_2$ with $|I_3| = 3$ and $|I_2| = 2$. Write $I_3 = \{a_1, a_2, a_3\}$ and $N_i = N_H(a_i) \cap Q$ for $i = 1, 2, 3$.
+
+Because $H$ is $5$-vertex-critical, $\deg_H(a_i) \ge 4$; since $I_3$ is independent and $|I_2| = 2$, each $a_i$ has $|N_i| \ge 2$. Moreover, $N_1 \cup N_2 \cup N_3 = Q$, for if some $q \in Q$ had no neighbor in $I_3$ then $\{q\} \cup I_3$ would be an $I_4$.
+\begin{itemize}[leftmargin=1.8em,itemsep=2pt]
+  \item If $|N_i \cup N_j| = 4$ for some $i \neq j$, then $N_i \cup N_j = Q$ with $|N_i|, |N_j| \ge 2$. Extending $Q \setminus N_j \subseteq N_i$ to a $2$-subset $P_1 \subseteq N_i$ and setting $P_2 = Q \setminus P_1 \subseteq N_j$ yields two disjoint $2$-subsets $P_1 \subseteq N_i$ and $P_2 \subseteq N_j$, hence two vertex-disjoint triangles $\{a_i\} \cup P_1$ and $\{a_j\} \cup P_2$---a $(3,3)$-splitting.
+  \item Otherwise $|N_i \cup N_j| \le 3$ for all $i \neq j$. Since $N_1 \cup N_2 \cup N_3 = Q$ has size $4$ and $\omegaG(H) \le 4$ forces $N_i \neq Q$ for every $i$, each $N_i$ must have size exactly $2$ (if $|N_1| = 3$, the vertex in $Q \setminus N_1$ lies in $N_2$ or $N_3$, making $|N_1 \cup N_2| = 4$ or $|N_1 \cup N_3| = 4$). Pick $x_1 \in Q \setminus (N_2 \cup N_3)$, $x_2 \in Q \setminus (N_1 \cup N_3)$, $x_3 \in Q \setminus (N_1 \cup N_2)$; then $x_1 \in N_1$, $x_2 \in N_2$, $x_3 \in N_3$ are pairwise distinct, and the remaining vertex $q_0 \in Q \setminus \{x_1, x_2, x_3\}$ must lie in $N_1$ (as $|N_1| = 2$ and $x_2, x_3 \notin N_1$). Because $|N_1| = 2$ and $\deg_H(a_1) \ge 4$, $a_1$ is adjacent to both vertices of $I_2$.
+  \begin{itemize}[leftmargin=1.4em,itemsep=1pt]
+    \item If $q_0$ is adjacent to some $b \in I_2$, then $\{b, a_1, q_0\}$ and $\{x_1, x_2, x_3\}$ are two vertex-disjoint triangles---a $(3,3)$-splitting.
+    \item If $q_0$ has no neighbor in $I_2$, then $\{a_1, x_2\}$, $\{a_2, x_3\}$, $\{a_3, x_1\}$, $\{q_0\} \cup I_2$ is a proper $4$-coloring of $H$, contradicting $\chiG(H) = 5$. \qedhere
+  \end{itemize}
+\end{itemize}
+\end{proof}
+
+\begin{proposition}[$(3,4)$ for $\alphaG(G) \le 3$]
+\label{prop:34}
+Every finite simple graph $G$ with $\alphaG(G) \le 3$, $\omegaG(G) \le 5$, and $\chiG(G) \ge 6$ is $(3,4)$-splittable (\code{TihanyThreeSmall.tihany_3_4_of_alpha_le_3}).
+\end{proposition}
+
+\begin{proof}
+Pass to a $6$-vertex-critical induced subgraph $H \subseteq G$ of order $n$.
+If $n \le 10 = 2 \cdot 6 - 2$, Gallai writes $H = A + B$ with $a + b = 6$ ($a \le b$): $(1,5)$ uses Proposition~\ref{prop:33} on $B$ plus $A$ on the right; $(2,4)$ uses \code{tihany_2_3} on $B$ plus $(1,1)$ from $A$; $(3,3)$ has one $K_3$-free side (else $\omegaG \ge 6$), which splits as $(2,2)$ and lifts with $(1,2)$ from the other side to $(3,4)$.
+If $n \ge 13 = 3 \cdot 4 + 1$, \code{tihany_3_t_of_alpha_le_3} applies.
+If $n \in \{11, 12\}$, then since every $K_4$-free graph on $\le 12$ vertices is $5$-colorable while $\chiG(H) = 6$, $H$ contains a $4$-clique $Q$. Setting $S = V(H) \setminus Q$ gives $|S| \ge 7 = 3 \cdot 2 + 1$, so $\chiG(H[S]) \ge 3$ and $\chiG(H[Q]) = 4$.
+\end{proof}
+
+\section{Chromatic Rigidity Hierarchy for \texorpdfstring{$(K_5, I_4)$}{(K5, I4)}-Free Graphs}
+\label{sec:k5free}
+
+We now establish Theorem~\ref{thm:k5rigidity} completely without computer search. First, the classical Ramsey bound $R(5,3) \le 14$ (\code{TihanyK5Free.ramsey_5_3}) follows in three lines: for any vertex $v$ of a $14$-vertex graph, either $|N(v)| \ge 9 = R(4,3)$ (yielding $K_5$ with $v$, or $I_3$) or $|M(v)| \ge 5 = R(5,2)$ (yielding $K_5$, or $I_3$ with $v$). Note also that every triangle-free graph with $\alphaG \le 3$ has order $\le R(3,4) - 1 = 8$, hence is $3$-colorable (\code{triangle_free_alpha_le_3_three_colorable}).
+
+\begin{proof}[Proof of Theorem~\ref{thm:k5rigidity}(a)--(c)]
+\emph{Parts (a) and (b) ($n \le 10$).} Suppose $G$ is $(K_5, I_4)$-free on $|V(G)| \le 10$ vertices with $\chiG(G) \ge 6$. Pass to a $6$-vertex-critical induced subgraph $H \subseteq G$. Since $|V(H)| \le 10 = 2 \cdot 6 - 2$, Gallai's theorem decomposes $H = A + B$ with $a$-critical $A$ and $b$-critical $B$ ($a + b = 6$, without loss of generality $a \le b$):
+\begin{itemize}[leftmargin=1.8em,itemsep=2pt]
+  \item $(a,b) = (1,5)$: $A$ contains $K_1$, so $B$ is $K_4$-free on $\le 9$ vertices, hence $4$-colorable---contradiction.
+  \item $(a,b) = (2,4)$: $A$ contains $K_2$, so $B$ is $K_3$-free with $\alphaG \le 3$, hence $3$-colorable---contradiction.
+  \item $(a,b) = (3,3)$: Both $A$ and $B$ have $\chiG = 3$, hence each contains an edge ($K_2$). Since $\omegaG(A) + \omegaG(B) \le 4$, both $A$ and $B$ must be triangle-free. Because every triangle-free graph on $\le 4$ vertices is $2$-colorable, $|A| \ge 5$ and $|B| \ge 5$. As $|A| + |B| \le |V(G)| \le 10$, we obtain $|V(G)| = 10$, $H = G$, $|A| = |B| = 5$, and by \code{triangle_free_5_two_col_or_c5}, both $A \cong C_5$ and $B \cong C_5$, so $G \cong C_5 + C_5$.
+\end{itemize}
+In particular, no $(K_5, I_4)$-free graph on $\le 9$ vertices can have $\chiG \ge 6$, proving (a) and (b).
+
+\emph{Part (c) ($n \le 12$).} Suppose $G$ is $(K_5, I_4)$-free on $\le 12$ vertices with $\chiG(G) \ge 7$, and pass to a $7$-vertex-critical induced subgraph $H \subseteq G$. Since $|V(H)| \le 12 = 2 \cdot 7 - 2$, Gallai writes $H = A + B$ with $a + b = 7$ ($a \le b$):
+\begin{itemize}[leftmargin=1.8em,itemsep=2pt]
+  \item $(1,6)$: $B$ is $K_4$-free on $\le 11$ vertices, hence $5$-colorable---contradiction.
+  \item $(2,5)$: $B$ is $K_3$-free with $\alphaG \le 3$, hence $3$-colorable---contradiction.
+  \item $(3,4)$: If $A$ contains $K_3$, then $B$ is $K_2$-free ($1$-colorable); if $A$ is $K_3$-free, then $A$ still contains $K_2$, so $B$ is $K_3$-free with $\alphaG \le 3$ ($3$-colorable)---contradiction in both cases.
+\end{itemize}
+Sharpness of (a) and (c) is verified in \code{SharpnessK5.lean}: $C_5 + C_5$ on $10$ vertices is $(K_5, I_3)$-free with $\chiG = 6$, while the circulant complement $R_{13} := \overline{C_{13}(1,5)} = C_{13}(2,3,4,6)$ (with non-edges at cyclic distances $\pm 1$ and $\pm 5$ modulo~$13$) on $13$ vertices is $(K_5, I_3)$-free with $\chiG = 7$, since $\chiG \ge \lceil 13/2 \rceil = 7$ and $v \mapsto \lfloor v/2 \rfloor$ gives a valid $7$-coloring.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:k5rigidity}(d) (13-Vertex Rigidity)]
+Let $H$ be $(K_5, I_4)$-free on $13$ vertices with $\chiG(H) \ge 7$. Suppose for contradiction that $H$ has an independent triple $I = \{u_1, u_2, u_3\}$. Then $W = V(H) \setminus I$ has $10$ vertices and satisfies $\chiG(H[W]) \ge 6$ (else $\chiG(H) \le 6$). By Theorem~\ref{thm:k5rigidity}(b), $H[W] = A + B$ with $A \cong C_5$ and $B \cong C_5$.
+
+Because $H$ is $K_5$-free and $A + B$ is complete between $A$ and $B$, no vertex $u \in I$ can have both an edge in $N_A(u)$ and an edge in $N_B(u)$ (otherwise $u$ together with those two edges would form a $K_5$). Hence each $u \in I$ is either \emph{type~$A$} ($N_A(u)$ is independent in $A \cong C_5$, so $|N_A(u)| \le 2$) or \emph{type~$B$} ($N_B(u)$ is independent in $B \cong C_5$, so $|N_B(u)| \le 2$). By pigeonhole on $\{u_1, u_2, u_3\}$, two vertices share a type; without loss of generality $u_1, u_2$ are type~$A$.
+
+Since $|N_A(u_1)| \le 2$ and $|N_A(u_2)| \le 2$ while $|A| = 5$, there exists $a_0 \in A \setminus (N_A(u_1) \cup N_A(u_2))$. We assign color~$5$ to the independent triple $\{u_1, u_2, a_0\}$ and $5$-color the remaining $10$ vertices $(A \setminus \{a_0\}) \cup B \cup \{u_3\}$ with colors $\{0,1,2,3,4\}$:
+\begin{itemize}[leftmargin=1.8em,itemsep=2pt]
+  \item \emph{Subcase 1: $u_3$ is type~$A$.} Since $u_1, u_2 \not\sim a_0$ and $H$ is $I_4$-free, we \emph{must} have $u_3 \sim a_0$ (else $\{u_1, u_2, u_3, a_0\}$ forms an $I_4$). Because $N_A(u_3)$ is an independent set in $C_5$ containing $a_0$, it excludes both neighbors of $a_0$ in $C_5$, and the remaining two vertices of $C_5$ form an edge; hence $u_3$ has at most one neighbor in the path $A \setminus \{a_0\} \cong P_4$. Properly $2$-coloring $A \setminus \{a_0\}$ with $\{0,1\}$ leaves at least one color of $\{0,1\}$ free for $u_3$, while $B \cong C_5$ is $3$-colored with $\{2,3,4\}$, giving a proper $6$-coloring of $H$---contradiction.
+  \item \emph{Subcase 2: $u_3$ is type~$B$.} Since $|N_B(u_3)| \le 2 < 5$, pick $b_0 \in B \setminus N_B(u_3)$. Color $A \setminus \{a_0\} \cong P_4$ with $\{0,1\}$, assign color~$2$ to the independent pair $\{u_3, b_0\}$, and $2$-color $B \setminus \{b_0\} \cong P_4$ with $\{3,4\}$, again giving a proper $6$-coloring of $H$---contradiction.
+\end{itemize}
+Therefore $\alphaG(H) \le 2$. Finally, for every $v \in V(H)$, $N_H(v)$ is $(K_4, I_3)$-free so $|N_H(v)| \le R(4,3) - 1 = 8$, while $M_H(v)$ is $(K_5, I_2)$-free so $|M_H(v)| \le 4$. Since $|N_H(v)| + |M_H(v)| = 12$, every vertex has $\deg_H(v) = 8$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:k5rigidity}(e) (Double Counting $20 \le 12$)]
+Let $H$ be a $(K_5, I_3)$-free graph on $13$ vertices. Since $\alphaG(H) \le 2$, we have $\chiG(H) \ge \lceil 13/2 \rceil = 7$, so Part~(d) applies and shows that $H$ is $8$-regular (hence $\compl{H}$ is $4$-regular). Suppose a $10$-vertex induced subgraph $H[W]$ satisfies $\chiG(H[W]) \ge 6$. By Theorem~\ref{thm:k5rigidity}(b), $H[W] \cong C_5 + C_5$, so its complement $\compl{H}[W] \cong C_5 \sqcup C_5$ is $2$-regular. Consequently, every vertex $w \in W$ has $4 - 2 = 2$ neighbors in $R = V(H) \setminus W$ inside $\compl{H}$. Counting edges of $\compl{H}$ between $W$ ($|W| = 10$) and $R$ ($|R| = 3$) gives
+\[
+  20 \;=\; 10 \cdot 2 \;=\; e_{\compl{H}}(W, R) \;\le\; \sum_{r \in R} \deg_{\compl{H}}(r) \;=\; 3 \cdot 4 \;=\; 12,
+\]
+a contradiction. Thus every $10$-vertex induced subgraph of $H$ is $5$-colorable.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:k5rigidity}(f) ($n \le 16$ and $n \le 19$)]
+Let $G$ be $(K_5, I_4)$-free of order $n \le 16$. If $n \le 12$, Part~(c) gives $\chiG \le 6 \le 7$; if $n = 13$, deleting one vertex gives $\chiG \le 1 + 6 = 7$. If $n \in \{14, 15\}$, $R(5,3) \le 14$ yields an independent triple $I$, and $|V \setminus I| \le 12$ gives $\chiG(G) \le 1 + 6 = 7$.
+
+Now suppose $n = 16$. By $R(5,3) \le 14$, pick an independent triple $I = \{x_1, x_2, x_3\}$ and let $H = G - I$ ($|V(H)| = 13$). If $\chiG(H) \le 6$ we are done; otherwise, by Part~(d), $\alphaG(H) \le 2$ and $H$ is $8$-regular. For each $i \in \{1,2,3\}$, let $M_i = V(H) \setminus N_G(x_i)$. Because $G$ is $K_5$-free and $\alphaG(H) \le 2$, $N_G(x_i) \cap V(H)$ is $(K_4, I_3)$-free, so $|N_G(x_i) \cap V(H)| \le R(4,3) - 1 = 8$ and hence $|M_i| \ge 13 - 8 = 5$.
+
+Since $|M_1| + |M_2| + |M_3| \ge 15 > 13 = |V(H)|$, two of the sets intersect; without loss of generality pick $v \in M_2 \cap M_3$. Because $G$ is $I_4$-free, $x_1$ must be adjacent to $v$, so $v \notin M_1$. Because $|M_1| \ge 5$ and $H$ is $K_5$-free, $M_1$ cannot be a clique, so there exists a non-adjacent pair $\{u, w\} \subseteq M_1$ (automatically disjoint from $\{v\}$). Then $J_1 = \{x_1, u, w\}$ and $J_2 = \{x_2, x_3, v\}$ are two vertex-disjoint independent triples in $G$ covering $I$, and the remaining $10$-vertex set $W = V(H) \setminus \{u, w, v\}$ lies inside $H$. By Part~(e), $\chiG(H[W]) \le 5$, so $\chiG(G) \le 5 + 2 = 7$.
+
+Finally, if $G$ is $(K_5, I_4)$-free of order $n \in \{17, 18, 19\}$, $R(5,3) \le 14$ yields an independent triple $I$ with $|V \setminus I| \le 16$, so $\chiG(G) \le 1 + 7 = 8$.
+\end{proof}
+
+\section{Unconditional \texorpdfstring{$(4,5)$}{(4,5)} and Exact Reductions of \texorpdfstring{$(4,6)$}{(4,6)} and \texorpdfstring{$(5,5)$}{(5,5)}}
+\label{sec:45_46_55}
+
+\begin{proof}[Proof of Theorem~\ref{thm:45}]
+First, for any $t \ge 4$ and any graph $G$ with $\alphaG(G) \le 3$, $\chiG(G) \ge t + 3 \ge 7$, and $|V(G)| \ge 3t + 2$: since every $(K_4, I_4)$-free graph is $6$-colorable~\cite{Eriksson2026Tihany44}, $G$ must contain a $4$-clique $C$. Setting $S = C$ and $T = V(G) \setminus C$ yields $\chiG(G[S]) = 4$ and $|T| \ge 3t - 2 = 3(t-1) + 1$, hence $\chiG(G[T]) \ge \lceil |T|/3 \rceil \ge t$.
+
+Now let $G$ satisfy $\alphaG(G) \le 3$, $\omegaG(G) \le 7$, and $\chiG(G) \ge 8$. Pass to an $8$-vertex-critical induced subgraph $H \subseteq G$ of order $n$.
+\begin{itemize}[leftmargin=1.8em,itemsep=2pt]
+  \item \emph{$n \le 14 = 2 \cdot 8 - 2$:} By Gallai's theorem, $H = A + B$ with $a + b = 8$ ($a \le b$):
+  \begin{itemize}[leftmargin=1.4em,itemsep=1pt]
+    \item $(1,7)$: $A$ has $K_1$, so $B$ is $K_7$-free and $(4,4)$-splittable~\cite{Eriksson2026Tihany44}; adding $A$ on the right gives $(4,5)$.
+    \item $(2,6)$: $A$ has $K_2$, so $B$ is $K_6$-free and $(3,4)$-splittable (Proposition~\ref{prop:34}); lifting with $(1,1)$ from $A$ gives $(4,5)$.
+    \item $(3,5)$: If $A$ has $K_3$, $B$ is $K_5$-free and $(3,3)$-splittable (Proposition~\ref{prop:33}), lifting with $(1,2)$ from $A$ to $(4,5)$; if $A$ is $K_3$-free, $A$ is $(2,2)$-splittable, lifting with $(2,3)$ from $B$ to $(4,5)$.
+    \item $(4,4)$: Since $\omegaG(H) \le 7$, one side is $K_4$-free and $(2,3)$-splittable (\code{tihany_2_3}), lifting with $(2,2)$ from the other side to $(4,5)$.
+  \end{itemize}
+  \item \emph{$n \ge 17 = 3 \cdot 5 + 2$:} Immediate from the $(4,t)$ large-order theorem above ($t = 5$).
+  \item \emph{$n \in \{15, 16\}$:} By Theorem~\ref{thm:k5rigidity}(f), every $(K_5, I_4)$-free graph on $\le 16$ vertices is $7$-colorable. Since $\chiG(H) = 8$, $H$ must contain a $5$-clique $Q$. Then $S = V(H) \setminus Q$ has $|S| \ge 15 - 5 = 10 = 3 \cdot 3 + 1$, giving $\chiG(H[S]) \ge \lceil 10/3 \rceil = 4$ and $\chiG(H[Q]) = 5$. \qedhere
+\end{itemize}
+\end{proof}
+
+To prove Theorem~\ref{thm:46_55}(a) at the critical order $n = 17$, we establish a sharp $14$-vertex cone rigidity lemma (witnessed by $K_1 + R_{13}$, where $R_{13} = \overline{C_{13}(1,5)}$).
+
+\begin{lemma}[14-Vertex Cone Rigidity]
+\label{lem:cone14}
+Every $(K_6, I_4)$-free graph $W$ on $14$ vertices with $\chiG(W) \ge 8$ is a cone $W = \{v_0\} + B$, where $B = W - v_0$ is $(K_5, I_3)$-free of order $13$ (\code{TihanyFourFive.k6_free_14_not_seven_col_is_cone}).
+\end{lemma}
+
+\begin{proof}
+Pass to an $8$-vertex-critical induced subgraph $H \subseteq W$. Since $|V(H)| \le 14 = 2 \cdot 8 - 2$, Gallai decomposes $H = A + B$ with $a + b = 8$ ($a \le b$):
+\begin{itemize}[leftmargin=1.8em,itemsep=1pt]
+  \item $(2,6)$: $A$ has $K_2$ ($|A| \ge 2$), so $B$ is $K_4$-free on $\le 12$ vertices, hence $5$-colorable---contradiction.
+  \item $(3,5)$: If $A$ has $K_3$, $B$ is $K_3$-free with $\alphaG \le 3$ ($3$-colorable); if $A$ is $K_3$-free, then $|A| \ge 5$ and $A$ has $K_2$, so $B$ is $K_4$-free on $\le 9$ vertices ($4$-colorable)---contradiction.
+  \item $(4,4)$: Since $\omegaG(A) + \omegaG(B) \le 5$, one side is $K_3$-free with $\alphaG \le 3$, hence $3$-colorable---contradiction.
+\end{itemize}
+Thus $(a,b) = (1,7)$: $A$ has $K_1$, so $B$ is $(K_5, I_4)$-free with $\chiG(B) = 7$. By Theorem~\ref{thm:k5rigidity}(c), $|B| \ge 13$. Since $|A| \ge 1$ and $|A| + |B| \le 14$, we obtain $H = W$, $|A| = 1$ (say $A = \{v_0\}$), $|B| = 13$, and by Theorem~\ref{thm:k5rigidity}(d), $\alphaG(B) \le 2$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:46_55}]
+Pass to a $9$-vertex-critical induced subgraph $H \subseteq G$ of order $n$.
+
+\emph{Part (a) ($(4,6)$).}
+If $n \le 16 = 2 \cdot 9 - 2$, Gallai gives $H = A + B$ with $a + b = 9$ ($a \le b$): $(1,8)$ uses Theorem~\ref{thm:45} on $B$ plus $A$; $(2,7)$ uses $(4,4)$ on $B$ plus $A$ ($\chiG = 2$) on the right; $(3,6)$ uses Proposition~\ref{prop:34} plus $(1,2)$ or \code{tihany_2_2} plus $(2,4)$; $(4,5)$ uses Proposition~\ref{prop:33} plus $(1,3)$ or \code{tihany_2_3} plus $(2,3)$.
+If $n \ge 20 = 3 \cdot 6 + 2$, the $(4,t)$ large-order theorem ($t = 6$) applies.
+If $n \in \{17, 18, 19\}$ and $H$ contains a $6$-clique $Q$, then $|V(H) \setminus Q| \ge 11 = 3 \cdot 3 + 2$, so $\chiG(H - Q) \ge 4$ and $(V(H) \setminus Q, Q)$ is a $(4,6)$-splitting.
+
+It remains to rule out $n = 17$ when $H$ is $(K_6, I_4)$-free. If $\alphaG(H) \le 2$, Theorem~\ref{thm:alpha2} resolves $H$ immediately. Otherwise pick an independent triple $I$ in $H$, and set $W = H - I$ ($|W| = 14$). Since $\chiG(H) = 9$, $\chiG(W) \ge 8$; by Lemma~\ref{lem:cone14}, $W = \{v_0\} + B$ with $B$ a $(K_5, I_3)$-free $13$-vertex graph.
+\begin{itemize}[leftmargin=1.8em,itemsep=2pt]
+  \item If $v_0$ is adjacent to all three vertices of $I$, then $v_0$ is universal in $H$, so $H = \{v_0\} + (H - v_0)$; by Theorem~\ref{thm:45} on $H - v_0$ ($\omegaG \le 7, \chiG = 8$), $H$ is $(4,6)$-splittable.
+  \item Otherwise partition $I = I_{\mathrm{adj}} \sqcup I_{\mathrm{na}}$ by adjacency to $v_0$. Since $H$ is $I_4$-free, $1 \le |I_{\mathrm{na}}| \le 2$. Crucially, for every $x \in I_{\mathrm{adj}}$, the set $N_B(x)$ must be $K_4$-free (else $\{v_0, x\} \cup K_4$ forms a $K_6$) and satisfies $\alphaG \le 2$, so $|N_B(x)| \le R(4,3) - 1 = 8$ and hence $|M_B(x)| = |B \setminus N_B(x)| \ge 5$.
+  \begin{itemize}[leftmargin=1.4em,itemsep=1pt]
+    \item If $|I_{\mathrm{na}}| = 2$ and $I_{\mathrm{adj}} = \{x_3\}$, pick any $b \in M_B(x_3)$. Then $\{v_0\} \cup I_{\mathrm{na}}$, $\{x_3, b\}$, and a $6$-coloring of the $12$-vertex $(K_5, I_4)$-free graph $B - b$ (Theorem~\ref{thm:k5rigidity}(c)) give an $8$-coloring of $H$, contradiction.
+    \item If $I_{\mathrm{na}} = \{x_1\}$ and $I_{\mathrm{adj}} = \{x_2, x_3\}$: if there exists $b \in M_B(x_2) \cap M_B(x_3)$, then $\{v_0, x_1\}$, $\{x_2, x_3, b\}$, and a $6$-coloring of $B - b$ give an $8$-coloring of $H$. If $M_B(x_2) \cap M_B(x_3) = \emptyset$, then since $|M_B(x_2)|, |M_B(x_3)| \ge 5$ and $B$ is $K_5$-free, each contains a non-adjacent pair $\{u_2, w_2\} \subseteq M_B(x_2)$ and $\{u_3, w_3\} \subseteq M_B(x_3)$. Then $\{v_0, x_1\}$, $\{x_2, u_2, w_2\}$, $\{x_3, u_3, w_3\}$, and a $5$-coloring of the $9$-vertex $(K_5, I_4)$-free graph $B \setminus \{u_2, w_2, u_3, w_3\}$ (Theorem~\ref{thm:k5rigidity}(a)) give an $8$-coloring of $H$, contradiction.
+  \end{itemize}
+\end{itemize}
+Hence the only unresolved critical graphs for $(4,6)$ with $\alphaG \le 3$ are $(K_6, I_4)$-free of order $18$ or $19$. In particular, if $|V(G)| \le 17$ no such subgraph can occur; if $|V(G)| \ge 20$, Theorem~\ref{thm:45} ($t = 6$) applies directly to $G$.
+
+\emph{Part (b) ($(5,5)$).}
+For $n \le 16 = 2 \cdot 9 - 2$, Gallai gives $H = A + B$ with $a + b = 9$ ($a \le b$):
+\begin{itemize}[leftmargin=1.8em,itemsep=1pt]
+  \item $(1,8)$: $A$ has $K_1$, so $B$ is $K_8$-free and $(4,5)$-splittable (Theorem~\ref{thm:45}); adding $A$ on the left gives $(5,5)$.
+  \item $(2,7)$: $A$ has $K_2$, so $B$ is $K_7$-free and $(4,4)$-splittable~\cite{Eriksson2026Tihany44}; lifting with $(1,1)$ from $A$ gives $(5,5)$.
+  \item $(3,6)$: If $A$ has $K_3$, $B$ is $K_6$-free and $(3,4)$-splittable (Proposition~\ref{prop:34}), lifting with $(2,1)$ from $A$ to $(5,5)$; if $A$ is $K_3$-free, $A$ is $(2,2)$-splittable, lifting with $(3,3)$ from $B$ to $(5,5)$.
+  \item $(4,5)$: If $A$ has $K_4$, $B$ is $K_5$-free and $(3,3)$-splittable (Proposition~\ref{prop:33}), lifting with $(2,2)$ from $A$ to $(5,5)$; if $A$ is $K_4$-free, $A$ is $(2,3)$-splittable (\code{tihany_2_3}), lifting with $(3,2)$ from $B$ to $(5,5)$.
+\end{itemize}
+For $n \ge 18$, if $H$ contains a $5$-clique $Q$, then $|V(H) \setminus Q| \ge 13 = 3 \cdot 4 + 1$ gives $\chiG(H - Q) \ge 5$ and a $(5,5)$-splitting. If $H$ is $(K_5, I_4)$-free, then Theorem~\ref{thm:k5rigidity}(f) forces $n \ge 20$.
+\end{proof}
+
+\section{Lean 4 Formalization and Axiom Audit}
+\label{sec:lean}
+
+The complete proof is formalized in Lean~4.31.0 with Mathlib~v4.31.0 across $6$ new modules ($3{,}499$ lines) building on the $15$-module foundation ($14{,}850$ lines) of~\cite{Eriksson2026Tihany44}. Table~\ref{tab:modules} summarizes the new modules and audited theorem identifiers.
+
+\begin{table}[ht!]
+\centering
+\small
+\begin{tabular}{@{}l r >{\raggedright\arraybackslash}p{8.0cm}@{}}
+\toprule
+\textbf{Module} & \textbf{Lines} & \textbf{Verified Headline Theorems (Standard Axioms Only)} \\
+\midrule
+\code{TihanyAlphaTwo.lean} & 350 & \code{tihany_all_of_alpha_le_2} (all $s, t \ge 2$, $\alphaG \le 2$), one-sided join lifting \\
+\code{TihanyThreeSmall.lean} & 627 & \code{tihany_3_3_of_alpha_le_3}, \code{tihany_3_4_of_alpha_le_3} \\
+\code{TihanyK5Free.lean} & 1{,}249 & \code{ramsey_5_3}, \code{k5_free_le_9_alpha_le_3_five_colorable}, \code{k5_free_le_10_not_five_colorable_is_c5_join_c5}, \code{k5_free_le_12_alpha_le_3_six_colorable}, \code{k5_free_13_alpha_le_3_not_six_colorable_alpha_le_2}, \code{k5_free_i3_free_13_sub10_five_colorable}, \code{k5_free_le_16_alpha_le_3_seven_colorable}, \code{k5_free_le_19_alpha_le_3_eight_colorable} \\
+\code{TihanyFourFive.lean} & 980 & \code{tihany_4_t_large_of_alpha_le_3}, \code{tihany_4_5_of_alpha_le_3}, \code{tihany_4_6_of_alpha_le_3_except_18_19}, \code{tihany_5_5_of_alpha_le_3_reduction} \\
+\code{SharpnessK5.lean} & 260 & Eight sharpness theorems for $C_5 + C_5$ and $R_{13} = \overline{C_{13}(1,5)}$: \code{c5JoinC5_no_K5}, \code{c5JoinC5_alpha_le_2}, \code{c5JoinC5_not_5_colorable}, \code{c5JoinC5_six_colorable}, \code{ramsey53Graph_no_K5}, \code{ramsey53Graph_alpha_le_2}, \code{ramsey53Graph_not_6_colorable}, \code{ramsey53Graph_seven_colorable} \\
+\code{AxiomAudit45.lean} & 33 & \texttt{\#print axioms} check on all $23$ audited declarations ($1 + 2 + 8 + 4 + 8 = 23$) \\
+\midrule
+\textbf{New Total (Full Stack)} & \textbf{3{,}499 (18{,}349)} & \textbf{0 errors, 0 warnings, 0 \code{sorry}, 0 \code{native_decide}; axioms strictly \code{[propext, Classical.choice, Quot.sound]}} \\
+\bottomrule
+\end{tabular}
+\caption{Summary of the six new Lean~4.31.0 modules verifying Theorems~\ref{thm:alpha2}--\ref{thm:46_55} and sharpness.}
+\label{tab:modules}
+\end{table}
+
+\noindent\textbf{AI-Assisted Development Disclosure.} The discovery of the matching-free $\alphaG \le 2$ proof, the $(K_5, I_4)$-free rigidity hierarchy, the $14$-vertex cone reduction, and the Lean~4.31.0 formalization were carried out by Lluis Eriksson using Google Antigravity as an interactive mathematical and formal-verification assistant. All $23$ headline theorems and supporting lemmas are independently checked by the Lean~4.31.0 kernel without trusted oracles or computational reflection (\code{native_decide}).
+
+\section{Open Frontier Problems}
+\label{sec:open}
+
+Our results isolate three crisp open questions whose resolution would unlock further infinite and symmetric families of the Erd\H{o}s--Lov\'asz--Tihany Conjecture for $\alphaG(G) \le 3$:
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+  \item \textbf{Completing $(4,6)$ for $\alphaG(G) \le 3$:} Show that no $9$-vertex-critical $(K_6, I_4)$-free graph exists on $n \in \{18, 19\}$ vertices (or prove directly that every such graph is $(4,6)$-splittable). Note that naive cone rigidity does not extend to $n \in \{15, 16\}$, since $I_2 + R_{13}$ ($15$ vertices) and $I_3 + R_{13}$ ($16$ vertices), where $R_{13} = \overline{C_{13}(1,5)}$, are $(K_6, I_4)$-free $8$-chromatic graphs with no universal vertex; new structural obstructions at $n \in \{15, 16, 18, 19\}$ are therefore required.
+  \item \textbf{Sharp Chromatic Ceiling for $(K_5, I_4)$-Free Graphs:} By the computer-assisted Ramsey evaluation $R(5,4) = 25$ of McKay and Radziszowski~\cite{McKayRadziszowski1995} (while our computer-free bounds $R(5,3) \le 14$ and $R(4,4) = 18$ already imply $R(5,4) \le 31$), every $(K_5, I_4)$-free graph has order at most $24$. Determine whether every $(K_5, I_4)$-free graph on $n \in \{20, 21, 22, 23, 24\}$ vertices is $8$-colorable (extending Theorem~\ref{thm:k5rigidity}(f) past $n = 19$). An affirmative answer would eliminate the $(K_5, I_4)$-free branch of Theorem~\ref{thm:46_55}(b) completely, leaving only the single order $n = 17$ for $(5,5)$.
+  \item \textbf{Universal $(4,t)$ for $\alphaG(G) \le 3$:} By induction on $t \ge 5$ (assuming $(4,4), \dots, (4, t-1)$ and $(3,3), \dots, (3, t-1)$ for $\alphaG \le 3$ to discharge all Gallai joins at $n \le 2t + 4$), Theorem~\ref{thm:45} and our $(K_4, I_4)$-free ceiling reduce $(4,t)$ to $(K_t, I_4)$-free graphs in the window $2t + 5 \le n \le 3t + 1$. Can cone rigidity be iterated inductively to prove $(4,t)$ for all $t \ge 4$?
+\end{enumerate}
+
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}
